@@ -474,6 +474,7 @@ input[type=text]:focus,input[type=password]:focus,input[type=email]:focus,input[
     A.flushNow().then(function () { renderSync(); watchSync(); });
   };
 
+  window.addEventListener('lexica:profile-updated', function () { if ($('edit').hidden) renderView(); renderSync(); });
   window.addEventListener('storage', function (e) { if (e.key === 'lexicaProfile' && $('edit').hidden) renderView(); });
 
   /* ---------- account settings: username, password (old password or email code), email ---------- */
