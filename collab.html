@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<style id="lxFrame">html{display:none!important}</style>
+<script>(function(){if(self===top){var f=document.getElementById("lxFrame");if(f)f.remove()}else{try{top.location=self.location}catch(e){}}})();</script>
+<script src="auth.js?v=8"></script>
+<script>try{var t=localStorage.getItem("lexicaTheme");document.documentElement.dataset.theme=/^(light|vivid|dark|studio)$/.test(t)?t:"vivid"}catch(e){document.documentElement.dataset.theme="vivid"}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lexica &times; Othoy</title>
+<meta name="theme-color" content="#0b0820">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&family=Hind+Siliguri:wght@400;600&family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f6;--sf:#fff;--sf2:#e9eff0;--ink:#14212b;--mut:#5d6d78;--ln:#d6dfe3;--pr:#12786a;--prg:linear-gradient(135deg,#12786a,#0d5c51);--onp:#fff;--cardbg:#fff;--sh:0 1px 2px rgba(20,33,43,.06),0 14px 36px -14px rgba(20,33,43,.22);--disp:Newsreader,Georgia,"Hind Siliguri",serif;--body:Figtree,"Hind Siliguri",system-ui,sans-serif;color-scheme:light}
+[data-theme=dark]{--bg:#0d151b;--sf:#15202a;--sf2:#1c2a35;--ink:#e6eef2;--mut:#93a5b1;--ln:#283845;--pr:#3fc1ab;--prg:linear-gradient(135deg,#3fc1ab,#2da28e);--onp:#06231d;--cardbg:#15202a;--sh:0 14px 36px -14px rgba(0,0,0,.6);color-scheme:dark}
+[data-theme=vivid]{--bg:#0b0820;--sf:rgba(255,255,255,.07);--sf2:rgba(255,255,255,.11);--ink:#f5f2ff;--mut:#b9b1de;--ln:rgba(255,255,255,.17);--pr:#a78bfa;--prg:linear-gradient(135deg,#7c5cff,#22d3ee);--onp:#fff;--cardbg:rgba(18,12,48,.72);--sh:0 18px 44px -16px rgba(0,0,0,.75);--disp:Sora,Figtree,"Hind Siliguri",system-ui,sans-serif;color-scheme:dark}
+[data-theme=studio]{--bg:#050507;--sf:rgba(255,255,255,.07);--sf2:rgba(255,255,255,.12);--ink:#efe9de;--mut:#a19eab;--ln:rgba(255,255,255,.17);--pr:#e9b45a;--prg:linear-gradient(135deg,#f6d08a,#d99a3a);--onp:#1a1204;--cardbg:rgba(14,14,18,.74);--sh:0 34px 60px -28px rgba(0,0,0,.9);color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+[data-theme=vivid] body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(40% 35% at 18% 14%,rgba(124,92,255,.48),transparent 70%),radial-gradient(34% 30% at 88% 22%,rgba(34,211,238,.32),transparent 70%),radial-gradient(40% 36% at 68% 92%,rgba(224,69,123,.28),transparent 70%)}
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+.bar>div{display:flex;align-items:center;gap:10px;max-width:960px;margin:0 auto;padding:12px 16px}
+.hb{width:38px;height:38px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);display:grid;place-items:center;color:var(--ink);text-decoration:none}
+.hb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.logo{font:600 22px/1 var(--disp);color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--prg);color:var(--onp);display:grid;place-items:center;font:italic 600 17px Newsreader,serif}
+.tsw{position:relative;display:grid;grid-template-columns:repeat(4,32px);padding:3px;border-radius:99px;border:1px solid var(--ln);background:var(--sf)}
+.tsw::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:32px;border-radius:99px;background:var(--prg);transform:translateX(calc(var(--i,1)*100%));transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.tsw button{position:relative;z-index:1;height:30px;border:0;background:none;display:grid;place-items:center;color:var(--mut);cursor:pointer}
+.tsw button.on{color:var(--onp)}
+.tsw svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 64px}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:38px 28px;text-align:center;color:#fff;background:linear-gradient(135deg,#0d5c51 0%,#4f3cc9 52%,#7c2f45 100%);box-shadow:var(--sh);margin-bottom:24px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);font:700 12.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
+.hero h1{margin:16px auto 10px;max-width:660px;font:700 clamp(28px,5vw,44px)/1.12 var(--disp)}
+.hero p{margin:0 auto;max-width:580px;font-size:16px;color:rgba(255,255,255,.9)}
+.stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.2)}
+.stats div b{display:block;font-size:22px;color:#fcd34d}
+.stats div span{font-size:13px;color:rgba(255,255,255,.85)}
+
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+@media(max-width:720px){.twins{grid-template-columns:1fr}}
+.twin{background:var(--cardbg);border:1px solid var(--ln);border-radius:24px;padding:26px;box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:space-between;backdrop-filter:blur(16px)}
+.mark{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.mark i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font:italic 700 22px "Tiro Bangla",Newsreader,serif}
+.lex i{background:linear-gradient(135deg,#12786a,#22d3ee)}
+.oth i{background:linear-gradient(135deg,#7c2f45,#f59e0b)}
+.mark h2{margin:0;font:700 24px/1.1 var(--disp)}
+.mark small{color:var(--mut);font-size:13px;font-weight:600}
+.twin p{margin:0 0 18px;color:var(--mut);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.tags span{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--sf2);border:1px solid var(--ln)}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;border-radius:14px;color:#fff;font-weight:700;font-size:15px;text-decoration:none;transition:transform .15s,filter .15s}
+.go:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.lex .go{background:linear-gradient(135deg,#12786a,#22d3ee);box-shadow:0 10px 24px -10px rgba(18,120,106,.7)}
+.oth .go{background:linear-gradient(135deg,#e0457b,#f59e0b);box-shadow:0 10px 24px -10px rgba(224,69,123,.7)}
+
+.perks{background:var(--cardbg);border:1px solid var(--ln);border-radius:22px;padding:22px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:720px){.perks{grid-template-columns:1fr}}
+.perks b{display:block;font-size:15px;margin-bottom:4px}
+.perks span{font-size:13.5px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="bar"><div>
+  <a class="hb" href="index.html" aria-label="Back to Lexica" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <a class="logo" href="index.html"><i>L</i>Lexica &times; Othoy</a>
+  <div class="tsw" id="tsw" role="group" aria-label="Theme">
+    <button type="button" data-th="light" title="Light theme" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button type="button" data-th="vivid" title="Vivid theme" aria-label="Vivid theme"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
+    <button type="button" data-th="dark" title="Dark theme" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <button type="button" data-th="studio" title="Studio theme" aria-label="Studio theme"><svg viewBox="0 0 24 24"><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/><path d="M10 9v6h4"/></svg></button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="pill">Official Collaboration</span>
+    <h1>Two Worlds. One Account. Complete Admission Prep.</h1>
+    <p>Lexica for English and Othoy (অথৈ) for Bangla now share one unified account—so your profile, avatar, and study progress follow you everywhere.</p>
+    <div class="stats">
+      <div><b>4,890</b><span>Total Questions</span></div>
+      <div><b>21</b><span>Combined Subjects</span></div>
+      <div><b>1</b><span>Shared Account</span></div>
+    </div>
+  </section>
+
+  <section class="twins">
+    <article class="twin lex">
+      <div>
+        <div class="mark"><i>L</i><div><h2>Lexica</h2><small>Admission-test English</small></div></div>
+        <p>Master synonyms, analogies, idioms, phrasal verbs, spelling, literature, and mixed timed tests.</p>
+        <div class="tags"><span>8 Subjects</span><span>3,271 Questions</span><span>4 Themes</span></div>
+      </div>
+      <a class="go" href="index.html">Continue in Lexica</a>
+    </article>
+
+    <article class="twin oth">
+      <div>
+        <div class="mark"><i>অ</i><div><h2>Othoy (অথৈ)</h2><small>ভর্তি পরীক্ষার বাংলা</small></div></div>
+        <p>Practise সমার্থক ও বিপরীত শব্দ, বাগধারা, প্রবাদ-প্রবচন, এক কথায় প্রকাশ, ধ্বনি পরিবর্তন, এবং ভাষা ও লিপি।</p>
+        <div class="tags"><span>13 Subjects</span><span>1,619 Questions</span><span>3 Themes</span></div>
+      </div>
+      <a class="go" data-twin-link="othoy" href="https://shuv0-otg.github.io/Othoy/" target="_blank" rel="noopener noreferrer">Open Othoy in New Tab &#8599;</a>
+    </article>
+  </section>
+
+  <section class="perks">
+    <div><b>One Sign-In</b><span>Use the exact same username, email, and password on both Lexica and Othoy.</span></div>
+    <div><b>Shared Profile</b><span>Upload your photo or update your display name once and see it across both apps.</span></div>
+    <div><b>Safe Progress</b><span>Your English and Bangla study streaks stay neatly saved without ever mixing up.</span></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var BARS={light:'#12786a',vivid:'#0b0820',dark:'#0d151b',studio:'#050507'};
+  function apply(t){
+    t=/^(light|vivid|dark|studio)$/.test(t)?t:'vivid';
+    document.documentElement.dataset.theme=t;
+    var w=document.getElementById('tsw');
+    w.style.setProperty('--i',['light','vivid','dark','studio'].indexOf(t));
+    [].forEach.call(w.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.th===t)});
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=BARS[t];
+  }
+  apply(document.documentElement.dataset.theme);
+  [].forEach.call(document.querySelectorAll('#tsw button'),function(b){
+    b.onclick=function(){try{localStorage.setItem('lexicaTheme',b.dataset.th)}catch(e){}apply(b.dataset.th)};
+  });
+})();
+</script>
+</body>
+</html>
