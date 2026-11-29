@@ -17,7 +17,7 @@
   var PULL_EVERY_MS = 90 * 1000;    // fetch saved progress at most every 90 s per tab
   var FLUSH_DELAY_MS = 8000;        // save changes ~8 s after the last change
   // Progress keys that get synced (theme settings stay per-device).
-  var SYNC_RE = /^lexica(?!Theme|IndexTheme)[A-Za-z0-9]{1,40}$/;
+  var SYNC_RE = /^(?:lexica|athoi)(?!Theme|IndexTheme)[A-Za-z0-9_]{1,40}$/;
 
   var PROFILE_KEY = 'lexicaProfile';   // matches SYNC_RE, so it is saved to the account automatically
   var PROFILE_MAX = 45000;             // keep the saved profile well under a spreadsheet-cell limit
@@ -581,12 +581,13 @@
     var force = /[?&]slowtest\b/.test(location.search);
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function theme() { try { return LS.getItem('lexicaTheme') || 'vivid'; } catch (e) { return 'vivid'; } }
+    var THEME_LS_KEY = window.LEXICA_THEME_KEY || ((document.documentElement.lang === 'bn' || nativeGet.call(LS, 'athoiথিম') !== null) ? 'athoiথিম' : 'lexicaTheme');
+    function theme() { try { return LS.getItem(THEME_LS_KEY) || 'vivid'; } catch (e) { return 'vivid'; } }
     function snoozed() { try { return Date.now() < parseInt(nativeGet.call(LS, TIP_KEY) || '0', 10); } catch (e) { return false; } }
     function snooze(ms) { try { nativeSet.call(LS, TIP_KEY, String(Date.now() + ms)); } catch (e) {} }
 
     function switchTo(th) {
-      try { nativeSet.call(LS, 'lexicaTheme', th); } catch (e) {}
+      try { nativeSet.call(LS, THEME_LS_KEY, th); } catch (e) {}
       if (/lexica-studio\.html$/.test(location.pathname)) location.href = 'index.html';
       else location.reload();
     }
