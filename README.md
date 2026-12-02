@@ -12,7 +12,7 @@ Flashcards and mini tests across eight subjects, with secure accounts that sync 
 ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-181717?style=flat-square&logo=github)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-success?style=flat-square)
 
-[Live site](https://shuv0-otg.github.io/) · [Report a bug](../../issues) · [Security notes](SECURITY-NOTES.md)
+[Live site](https://shuv0-otg.github.io/Lexica/) · [Report a bug](../../issues) · [Security notes](SECURITY-NOTES.md)
 
 </div>
 
