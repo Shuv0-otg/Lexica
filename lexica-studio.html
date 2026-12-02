@@ -288,7 +288,7 @@ const readS = k => { try { return JSON.parse(localStorage.getItem(k) || '{}'); }
 const knownOf = a => (readS(a[1]).known || []).length;
 const mkItem = (a, i) => { const k = knownOf(a); return {name:a[2], href:a[0], kind:a[4], hue:a[5], tags:a[6], idx:String(i + 1).padStart(2, '0'), sub:fmt(a[3]) + ' questions' + (k ? ' / ' + k + ' known' : '')}; };
 const FINAL_26_27 = {name:'Final Suggestion (Admission 26–27)', href:'lexica-final-26-27.html', kind:'flame', hue:42, feat:true, tags:['test'], idx:'Priority 26–27', sub:'1,758 questions / 10 topics'};
-const MIXED = {name:'Mixed Random Test', href:'lexica-mixed.html', kind:'portal', hue:82, odd:true, tags:['test'], idx:'Start here', sub:fmt(TOTAL) + ' questions / 8 subjects'};
+const MIXED = {name:'Mixed Random Test', href:'lexica-mixed.html', kind:'portal', hue:82, odd:true, tags:['test'], idx:'Start here', sub:fmt(5926) + ' questions / Grammar + 8 subjects'};
 const items8 = APPS.map(mkItem);
 const POOL = [FINAL_26_27, MIXED].concat(items8);   /* Final 26-27 first, then Mixed + 8 subjects */
 const SCENES = {
