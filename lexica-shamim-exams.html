@@ -53,6 +53,9 @@ h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;margin:0}
 .opt.sel{border-color:var(--pr);background:var(--prt);box-shadow:0 0 0 1px var(--pr) inset}
 .opt.sel i{background:var(--pr)!important;color:var(--on)!important}
 .opt:disabled{cursor:default;opacity:.55}.opt.sel:disabled{opacity:1}
+.starb{border:1.5px solid var(--ln);background:var(--sf);color:var(--mut);border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px;white-space:nowrap;flex:none;transition:all .18s}
+.starb.on{background:#fbbf24;border-color:#fbbf24;color:#3b2a00;box-shadow:0 6px 16px -8px #fbbf24}
+.starb:hover{transform:scale(1.04)}
 .vsw{display:inline-flex;border:1px solid var(--ln);border-radius:11px;overflow:hidden;background:var(--sf)}
 .vsw button{border:0;background:none;padding:6px 12px;font-size:13px;font-weight:600;color:var(--mut)}
 .vsw button.on{background:var(--pr);color:var(--on)}
@@ -237,10 +240,45 @@ function isLoggedIn() {
 function getStore() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-    return { attempts: Array.isArray(raw.attempts) ? raw.attempts : [] };
+    return {
+      attempts: Array.isArray(raw.attempts) ? raw.attempts : [],
+      fav: Array.isArray(raw.fav) ? raw.fav : []
+    };
   } catch (e) {
-    return { attempts: [] };
+    return { attempts: [], fav: [] };
   }
+}
+
+function favKey(examId, n) {
+  return examId + ':' + n;
+}
+
+function isFav(examId, n) {
+  return getStore().fav.indexOf(favKey(examId, n)) >= 0;
+}
+
+function toggleFav(examId, n, btn) {
+  const store = getStore();
+  const k = favKey(examId, n);
+  const idx = store.fav.indexOf(k);
+  const saved = idx < 0;
+  if (saved) store.fav.push(k);
+  else store.fav.splice(idx, 1);
+  saveStore(store);
+  if (btn) {
+    btn.classList.toggle('on', saved);
+    btn.textContent = saved ? '★ Saved' : '☆ Save';
+  }
+  toast(saved ? 'Question saved' : 'Removed from saved');
+}
+
+function fmtMarks(x) {
+  return String(Math.round(x * 100) / 100);
+}
+
+function attemptMarks(a) {
+  if (a.marks != null) return a.marks;
+  return Math.round(((a.score || 0) - (a.wrong || 0) * 0.25) * 100) / 100;
 }
 
 function saveStore(data) {
@@ -351,13 +389,14 @@ function renderLobby() {
     gateHtml = `<div class="row" style="margin-top:14px">
       <span class="chip on">Signed in as @${esc(sess.username)}</span>
       <span class="chip">${totalAttempts} attempt${totalAttempts === 1 ? '' : 's'} saved</span>
+      <span class="chip">${store.fav.length} question${store.fav.length === 1 ? '' : 's'} saved</span>
       ${totalAttempts ? `<span class="chip">Best score: ${bestPct}%</span>` : ''}
     </div>`;
   }
 
   const examCards = EXAMS.map(ex => {
     const exAttempts = store.attempts.filter(a => a.examId === ex.id);
-    const best = exAttempts.length ? Math.max(...exAttempts.map(a => a.score)) : null;
+    const best = exAttempts.length ? Math.max(...exAttempts.map(a => attemptMarks(a))) : null;
     const last = exAttempts.length ? exAttempts[0] : null;
     const btnLabel = exAttempts.length ? 'Retake Model Test' : 'Start Model Test';
     return `<article class="excard">
@@ -371,13 +410,14 @@ function renderLobby() {
         <span class="chip">${ex.questions.length} Questions</span>
         <span class="chip">Full Marks: ${ex.marks}</span>
         <span class="chip">Exact Time: ${ex.timeMin} Minutes</span>
-        ${exAttempts.length ? `<span class="chip on">${exAttempts.length} Attempt${exAttempts.length === 1 ? '' : 's'} · Best ${best}/${ex.marks}</span>` : ''}
+        <span class="chip">+1 / −0.25 Marking</span>
+        ${exAttempts.length ? `<span class="chip on">${exAttempts.length} Attempt${exAttempts.length === 1 ? '' : 's'} · Best ${fmtMarks(best)}/${ex.marks}</span>` : ''}
       </div>
       <div class="row">
         ${loggedIn
           ? `<button class="btn p" data-start="${esc(ex.id)}">${btnLabel}</button>`
           : `<a class="btn p" href="login.html?next=lexica-shamim-exams.html">Sign in to Take Exam</a>`}
-        ${last ? `<span class="mut" style="font-size:13.5px">Last: <b>${last.score}/${last.total}</b> (${last.pct}%) · ${fmtDur(last.timeSec)}</span>` : ''}
+        ${last ? `<span class="mut" style="font-size:13.5px">Last: <b>${fmtMarks(attemptMarks(last))}/${last.total}</b> (${last.pct}%) · ${fmtDur(last.timeSec)}</span>` : ''}
       </div>
     </article>`;
   }).join('');
@@ -390,7 +430,7 @@ function renderLobby() {
       const rows = store.attempts.map((a, idx) => `<tr>
         <td>${esc(fmtDate(a.ts))}</td>
         <td><b>Exam ${a.examNum || 1}:</b> ${esc(a.title)}</td>
-        <td><b>${a.score}/${a.total}</b> (${a.pct}%)</td>
+        <td><b>${fmtMarks(attemptMarks(a))}/${a.total}</b> (${a.pct}%)<br><span class="mut" style="font-size:12px">${a.score} ✓ · ${a.wrong || 0} ✕</span></td>
         <td>${esc(fmtDur(a.timeSec))}</td>
         <td>
           ${Array.isArray(a.ans) && a.ans.length ? `<button class="btn" style="padding:5px 10px;font-size:13px" data-rev="${idx}">Review</button>` : '<span class="mut">—</span>'}
@@ -403,22 +443,48 @@ function renderLobby() {
           <span class="mut" style="font-size:13px">${store.attempts.length} saved</span>
         </div>
         <div class="scr"><table>
-          <thead><tr><th>Date</th><th>Exam</th><th>Score</th><th>Time</th><th>Review</th></tr></thead>
+          <thead><tr><th>Date</th><th>Exam</th><th>Marks</th><th>Time</th><th>Review</th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
       </div>`;
     }
   }
 
+  const savedItems = store.fav.map(k => {
+    const [exId, nStr] = k.split(':');
+    const ex = EXAMS.find(e => e.id === exId);
+    const q = ex && ex.questions.find(item => String(item.n) === nStr);
+    return ex && q ? { ex, q } : null;
+  }).filter(Boolean).reverse();
+
+  const savedHtml = savedItems.length ? `<div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <h3 style="font-size:22px">Saved Questions</h3>
+      <span class="sp"></span>
+      <span class="mut" style="font-size:13px">${savedItems.length} saved</span>
+    </div>
+    ${savedItems.map(({ ex, q }) => `<div class="rv" style="margin-top:10px">
+      <div class="row" style="margin-bottom:6px">
+        <span class="chip">Exam ${ex.num} · Q${q.n}</span>
+        <span class="sp"></span>
+        <button class="starb on" data-ufav="${esc(ex.id)}" data-qn="${q.n}">★ Saved</button>
+      </div>
+      <div><b>${escQ(q.q)}</b></div>
+      <div class="mut" style="margin-top:6px">Answer: <b style="color:var(--ok)">${['A','B','C','D'][q.a]}. ${esc(q.o[q.a])}</b></div>
+      ${q.e ? `<div class="exp">${esc(q.e)}</div>` : ''}
+    </div>`).join('')}
+  </div>` : '';
+
   $('#app').innerHTML = `
     <div class="mxh">
       <span class="mxk">Model Test Series</span>
       <h2>Shamim English Exams</h2>
-      <p>Full-length timed model tests with exact exam duration, instant scoring, Bangla explanations, and saved attempt history.</p>
+      <p>Full-length timed model tests with +1 / −0.25 marking, Bangla explanations, question saving, and saved attempt history.</p>
     </div>
     ${gateHtml}
     <section class="exams">${examCards}</section>
     ${historyHtml}
+    ${savedHtml}
   `;
 
   document.querySelectorAll('[data-start]').forEach(b => {
@@ -426,6 +492,9 @@ function renderLobby() {
   });
   document.querySelectorAll('[data-rev]').forEach(b => {
     b.onclick = () => openSavedReview(Number(b.dataset.rev));
+  });
+  document.querySelectorAll('[data-ufav]').forEach(b => {
+    b.onclick = () => { toggleFav(b.dataset.ufav, Number(b.dataset.qn)); renderLobby(); };
   });
 }
 
@@ -531,6 +600,7 @@ function renderRunner() {
   if (examView === 'sheet') {
     const cardsHtml = qs.map((q, idx) => {
       const locked = ans[idx] !== null;
+      const saved = isFav(exam.id, q.n);
       const opts = q.o.map((opt, oIdx) => {
         const sel = ans[idx] === oIdx ? ' sel' : '';
         return `<button class="opt${sel}" data-sq="${idx}" data-so="${oIdx}"${locked ? ' disabled' : ''}><i>${letters[oIdx]}</i><span>${esc(opt)}</span></button>`;
@@ -538,7 +608,10 @@ function renderRunner() {
       return `<article class="sqcard" id="sqc-${idx}">
         <div class="sqhead">
           <p class="sqt">${q.n}. ${escQ(q.q)}</p>
-          <span class="chip on sqlock" style="flex:none;display:${locked ? 'inline-flex' : 'none'}">Locked</span>
+          <div class="row" style="flex:none;gap:6px">
+            <span class="chip on sqlock" style="display:${locked ? 'inline-flex' : 'none'}">Locked</span>
+            <button class="starb${saved ? ' on' : ''}" data-fav="${q.n}">${saved ? '★ Saved' : '☆ Save'}</button>
+          </div>
         </div>
         <div class="sgrid">${opts}</div>
       </article>`;
@@ -573,6 +646,9 @@ function renderRunner() {
     document.querySelectorAll('[data-sq]').forEach(b => {
       b.onclick = () => lockAnswer(Number(b.dataset.sq), Number(b.dataset.so));
     });
+    document.querySelectorAll('[data-fav]').forEach(b => {
+      b.onclick = () => toggleFav(exam.id, Number(b.dataset.fav), b);
+    });
     document.querySelectorAll('[data-sj]').forEach(b => {
       b.onclick = () => {
         qPopOpen = false;
@@ -586,6 +662,7 @@ function renderRunner() {
 
   const q = qs[i];
   const locked = ans[i] !== null;
+  const saved = isFav(exam.id, q.n);
   const optsHtml = q.o.map((opt, idx) => {
     const sel = ans[i] === idx ? ' sel' : '';
     return `<button class="opt${sel}" data-o="${idx}"${locked ? ' disabled' : ''}><i>${letters[idx]}</i><span>${esc(opt)}</span></button>`;
@@ -606,6 +683,8 @@ function renderRunner() {
         <span class="chip on">Question ${q.n} of ${qs.length}</span>
         ${locked ? '<span class="chip">Locked</span>' : ''}
         <span class="mut" style="font-size:13px">Date: ${esc(exam.date)}</span>
+        <span class="sp"></span>
+        <button class="starb${saved ? ' on' : ''}" data-fav="${q.n}">${saved ? '★ Saved' : '☆ Save'}</button>
       </div>
       <div class="tq">${escQ(q.q)}</div>
       <div>${optsHtml}</div>
@@ -628,6 +707,9 @@ function renderRunner() {
   $('#vSheet').onclick = () => setView('sheet');
   document.querySelectorAll('[data-o]').forEach(b => {
     b.onclick = () => lockAnswer(run.i, Number(b.dataset.o));
+  });
+  document.querySelectorAll('[data-fav]').forEach(b => {
+    b.onclick = () => toggleFav(exam.id, Number(b.dataset.fav), b);
   });
   if ($('#exPrev')) $('#exPrev').onclick = () => { if (run.i > 0) { run.i--; renderRunner(); } };
   if ($('#exNext')) $('#exNext').onclick = () => { if (run.i < qs.length - 1) { run.i++; renderRunner(); } };
@@ -659,13 +741,15 @@ function submitExam(auto) {
     else wrong++;
   });
   const total = qs.length;
-  const pct = Math.round((score / total) * 100);
+  const marks = Math.round((score - wrong * 0.25) * 100) / 100;
+  const pct = Math.max(0, Math.round((marks / exam.marks) * 100));
   const timeSec = Math.max(1, totalSec - Math.max(0, leftSec));
   const attempt = {
     examId: exam.id,
     examNum: exam.num,
     title: exam.title,
     score,
+    marks,
     total,
     wrong,
     unanswered,
@@ -715,10 +799,13 @@ function renderReview() {
     const userTxt = userAns === null ? 'Not answered' : `${letters[userAns]}. ${q.o[userAns]}`;
     const ansTxt = `${letters[q.a]}. ${q.o[q.a]}`;
     const cls = status === 'c' ? '' : (status === 'w' ? ' w' : ' u');
+    const saved = isFav(exam.id, q.n);
     return `<div class="rv${cls}">
       <div class="row" style="margin-bottom:4px">
         <span class="chip">${q.n}</span>
-        <span class="chip ${status === 'c' ? 'on' : ''}">${status === 'c' ? 'Correct' : (status === 'w' ? 'Wrong' : 'Unanswered')}</span>
+        <span class="chip ${status === 'c' ? 'on' : ''}">${status === 'c' ? 'Correct (+1)' : (status === 'w' ? 'Wrong (−0.25)' : 'Unanswered (0)')}</span>
+        <span class="sp"></span>
+        <button class="starb${saved ? ' on' : ''}" data-fav="${q.n}">${saved ? '★ Saved' : '☆ Save'}</button>
       </div>
       <div><b>${escQ(q.q)}</b></div>
       <div class="mut" style="margin-top:6px">Your answer: <b>${esc(userTxt)}</b> · Correct answer: <b style="color:var(--ok)">${esc(ansTxt)}</b></div>
@@ -726,6 +813,7 @@ function renderReview() {
     </div>`;
   }).join('');
 
+  const obtMarks = attemptMarks(attempt);
   $('#app').innerHTML = `
     <div class="card">
       <div class="row">
@@ -733,12 +821,14 @@ function renderReview() {
         <span class="mut" style="font-size:13.5px">${esc(fmtDate(attempt.ts))}</span>
       </div>
       <h2 style="margin-top:8px">${esc(exam.title)}</h2>
+      <p class="mut" style="margin:4px 0 0;font-size:13.5px">Marking: +1 per correct · −0.25 per wrong · 0 unanswered</p>
       <div class="row" style="gap:24px;margin-top:16px">
         <div class="ring" style="--p:${attempt.pct}"><div>${attempt.pct}%</div></div>
         <div style="flex:1;min-width:220px">
           <div class="stats" style="margin-top:0">
-            <div class="stat"><b>${attempt.score}/${attempt.total}</b><span>Correct</span></div>
-            <div class="stat"><b>${attempt.wrong}</b><span>Wrong</span></div>
+            <div class="stat"><b>${fmtMarks(obtMarks)}/${exam.marks}</b><span>Obtained Marks</span></div>
+            <div class="stat"><b>${attempt.score}</b><span>Correct (+1)</span></div>
+            <div class="stat"><b>${attempt.wrong}</b><span>Wrong (−0.25)</span></div>
             <div class="stat"><b>${attempt.unanswered}</b><span>Unanswered</span></div>
             <div class="stat"><b>${esc(fmtDur(attempt.timeSec))}</b><span>Time Taken</span></div>
           </div>
@@ -765,6 +855,9 @@ function renderReview() {
       reviewState.filter = b.dataset.f;
       renderReview();
     };
+  });
+  document.querySelectorAll('[data-fav]').forEach(b => {
+    b.onclick = () => toggleFav(exam.id, Number(b.dataset.fav), b);
   });
 }
 
