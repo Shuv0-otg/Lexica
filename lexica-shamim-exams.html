@@ -52,6 +52,25 @@ h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;margin:0}
 .opt:not(:disabled):hover{border-color:var(--oc);background:color-mix(in srgb,var(--oc) 14%,var(--sf));transform:translateX(3px)}
 .opt.sel{border-color:var(--pr);background:var(--prt);box-shadow:0 0 0 1px var(--pr) inset}
 .opt.sel i{background:var(--pr)!important;color:var(--on)!important}
+.opt:disabled{cursor:default;opacity:.55}.opt.sel:disabled{opacity:1}
+.vsw{display:inline-flex;border:1px solid var(--ln);border-radius:11px;overflow:hidden;background:var(--sf)}
+.vsw button{border:0;background:none;padding:6px 12px;font-size:13px;font-weight:600;color:var(--mut)}
+.vsw button.on{background:var(--pr);color:var(--on)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sgrid .opt{margin-bottom:0;font-size:15px;padding:11px 12px}
+.sqcard{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:18px 20px;box-shadow:var(--sh);margin-top:14px}
+.sqhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sqt{font:600 18px/1.4 Figtree,"Hind Siliguri",system-ui,sans-serif;margin:0}
+.sbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(920px,calc(100vw - 24px));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 18px;border-radius:16px;background:#157a4a;color:#fff;box-shadow:0 12px 32px -8px rgba(0,0,0,.55)}
+.sbar .stimer{font:700 16px Sora,Figtree,monospace;min-width:64px}
+.sbar .stimer.warn{color:#fde047;animation:pulse 1s infinite}
+.sbar .ssub{border:0;background:rgba(255,255,255,.18);color:#fff;padding:8px 18px;border-radius:10px;font-weight:700;font-size:14.5px;transition:background .15s}
+.sbar .ssub:hover{background:rgba(255,255,255,.28)}
+.sbar .scnt{font:700 14.5px Figtree,sans-serif;min-width:64px;text-align:right}
+.qlist-btn{position:fixed;right:18px;bottom:76px;z-index:31;border:1px solid var(--ln);background:var(--sf);color:var(--ink);padding:9px 14px;border-radius:99px;font-size:13.5px;font-weight:700;box-shadow:var(--sh)}
+.qpop{position:fixed;right:18px;bottom:124px;z-index:32;width:min(360px,calc(100vw - 36px));max-height:55vh;overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px;box-shadow:0 20px 50px -12px rgba(0,0,0,.65);display:none}
+.qpop.open{display:block}
+@media(max-width:640px){.sgrid{grid-template-columns:1fr}.sbar{padding:10px 14px}}
 .nv{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}.nv button{width:34px;height:34px;border-radius:9px;border:1px solid var(--ln);background:var(--sf);font-size:13px;font-weight:600;color:var(--mut)}
 .nv button.answ{background:var(--prt);color:var(--pr);border-color:var(--pr)}
 .nv button.cur{outline:2px solid var(--pr);outline-offset:1px}
@@ -270,6 +289,8 @@ function fmtDate(ts) {
 
 let run = null;
 let reviewState = null;
+let examView = (() => { try { return localStorage.getItem('lexicaShamimView') || 'single'; } catch (e) { return 'single'; } })();
+let qPopOpen = false;
 
 function stopTimer() {
   if (run && run.ti) {
@@ -404,6 +425,11 @@ function startExam(examId) {
       tEl.textContent = fmtMMSS(run.leftSec);
       tEl.classList.toggle('warn', run.leftSec <= 300);
     }
+    const stEl = $('#sTimer');
+    if (stEl) {
+      stEl.textContent = fmtMMSS(run.leftSec);
+      stEl.classList.toggle('warn', run.leftSec <= 300);
+    }
     if (run.leftSec <= 0) {
       toast('Time is up! Submitting your model test...');
       submitExam(true);
@@ -412,17 +438,128 @@ function startExam(examId) {
   renderRunner();
 }
 
+function setView(v) {
+  examView = v;
+  qPopOpen = false;
+  try { localStorage.setItem('lexicaShamimView', v); } catch (e) {}
+  renderRunner();
+}
+
+function lockAnswer(idx, optIdx) {
+  if (!run || run.ans[idx] !== null) return;
+  run.ans[idx] = optIdx;
+  if (examView === 'single') {
+    renderRunner();
+    return;
+  }
+  // In Sheet view, update only the affected card, progress bar, and bottom bar so scroll position stays intact
+  const card = document.getElementById('sqc-' + idx);
+  if (card) {
+    card.querySelectorAll('[data-so]').forEach(btn => {
+      const o = Number(btn.dataset.so);
+      btn.disabled = true;
+      if (o === optIdx) btn.classList.add('sel');
+    });
+    const badge = card.querySelector('.sqlock');
+    if (badge) badge.style.display = 'inline-flex';
+  }
+  const jBtn = document.querySelector(`[data-sj="${idx}"]`);
+  if (jBtn) jBtn.classList.add('answ');
+  const answeredCount = run.ans.filter(v => v !== null).length;
+  const total = run.exam.questions.length;
+  const bar = $('#exBar');
+  if (bar) bar.style.width = Math.round((answeredCount / total) * 100) + '%';
+  const cnt = $('#exCnt');
+  if (cnt) cnt.textContent = `${answeredCount}/${total} answered · Full Marks: ${run.exam.marks}`;
+  const scnt = $('#sCnt');
+  if (scnt) scnt.textContent = `${answeredCount} / ${total}`;
+}
+
 function renderRunner() {
   if (!run) return;
   const { exam, i, ans, leftSec } = run;
   const qs = exam.questions;
-  const q = qs[i];
   const answeredCount = ans.filter(v => v !== null).length;
   const letters = ['A', 'B', 'C', 'D'];
 
+  const headerHtml = `
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="exExit">✕ Exit</button>
+      <div>
+        <strong style="display:block;font-size:15px">Exam ${exam.num}: ${esc(exam.title)}</strong>
+        <span class="mut" id="exCnt" style="font-size:13px">${answeredCount}/${qs.length} answered · Full Marks: ${exam.marks}</span>
+      </div>
+      <span class="sp"></span>
+      <div class="vsw" role="group" aria-label="Question view">
+        <button id="vSingle" class="${examView === 'single' ? 'on' : ''}">Single</button>
+        <button id="vSheet" class="${examView === 'sheet' ? 'on' : ''}">Sheet</button>
+      </div>
+      <span class="timer${leftSec <= 300 ? ' warn' : ''}" id="exTimer">${fmtMMSS(leftSec)}</span>
+    </div>
+    <div class="bar lg" style="margin-top:10px"><i id="exBar" style="width:${Math.round((answeredCount / qs.length) * 100)}%"></i></div>
+  `;
+
+  if (examView === 'sheet') {
+    const cardsHtml = qs.map((q, idx) => {
+      const locked = ans[idx] !== null;
+      const opts = q.o.map((opt, oIdx) => {
+        const sel = ans[idx] === oIdx ? ' sel' : '';
+        return `<button class="opt${sel}" data-sq="${idx}" data-so="${oIdx}"${locked ? ' disabled' : ''}><i>${letters[oIdx]}</i><span>${esc(opt)}</span></button>`;
+      }).join('');
+      return `<article class="sqcard" id="sqc-${idx}">
+        <div class="sqhead">
+          <p class="sqt">${q.n}. ${esc(q.q)}</p>
+          <span class="chip on sqlock" style="flex:none;display:${locked ? 'inline-flex' : 'none'}">Locked</span>
+        </div>
+        <div class="sgrid">${opts}</div>
+      </article>`;
+    }).join('');
+
+    const jumpHtml = qs.map((_, idx) => `<button class="${ans[idx] !== null ? 'answ' : ''}" data-sj="${idx}">${idx + 1}</button>`).join('');
+
+    $('#app').innerHTML = `
+      ${headerHtml}
+      <div style="text-align:center;margin-top:16px">
+        <span class="chip">MCQ (${qs.length}) · Answers lock once selected</span>
+      </div>
+      <section style="padding-bottom:74px">${cardsHtml}</section>
+      <button class="qlist-btn" id="qListBtn">Question List</button>
+      <div class="qpop${qPopOpen ? ' open' : ''}" id="qPop">
+        <div class="row" style="margin-bottom:8px"><strong>Jump to Question</strong><span class="sp"></span><button class="btn" id="qPopClose" style="padding:4px 10px;font-size:12px">✕</button></div>
+        <div class="nv" style="margin-top:0">${jumpHtml}</div>
+      </div>
+      <div class="sbar">
+        <span class="stimer${leftSec <= 300 ? ' warn' : ''}" id="sTimer">${fmtMMSS(leftSec)}</span>
+        <button class="ssub" id="sSub">Submit Exam</button>
+        <span class="scnt" id="sCnt">${answeredCount} / ${qs.length}</span>
+      </div>
+    `;
+
+    $('#exExit').onclick = () => { if (confirm('Exit this model test? Your current answers will not be saved.')) renderLobby(); };
+    $('#vSingle').onclick = () => setView('single');
+    $('#vSheet').onclick = () => setView('sheet');
+    $('#sSub').onclick = () => confirmAndSubmit();
+    $('#qListBtn').onclick = () => { qPopOpen = !qPopOpen; $('#qPop').classList.toggle('open', qPopOpen); };
+    $('#qPopClose').onclick = () => { qPopOpen = false; $('#qPop').classList.remove('open'); };
+    document.querySelectorAll('[data-sq]').forEach(b => {
+      b.onclick = () => lockAnswer(Number(b.dataset.sq), Number(b.dataset.so));
+    });
+    document.querySelectorAll('[data-sj]').forEach(b => {
+      b.onclick = () => {
+        qPopOpen = false;
+        $('#qPop').classList.remove('open');
+        const el = document.getElementById('sqc-' + b.dataset.sj);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    });
+    return;
+  }
+
+  const q = qs[i];
+  const locked = ans[i] !== null;
   const optsHtml = q.o.map((opt, idx) => {
     const sel = ans[i] === idx ? ' sel' : '';
-    return `<button class="opt${sel}" data-o="${idx}"><i>${letters[idx]}</i><span>${esc(opt)}</span></button>`;
+    return `<button class="opt${sel}" data-o="${idx}"${locked ? ' disabled' : ''}><i>${letters[idx]}</i><span>${esc(opt)}</span></button>`;
   }).join('');
 
   const stripHtml = qs.map((_, idx) => {
@@ -434,26 +571,17 @@ function renderRunner() {
   }).join('');
 
   $('#app').innerHTML = `
-    <div class="row" style="margin-top:14px">
-      <button class="btn" id="exExit">✕ Exit</button>
-      <div>
-        <strong style="display:block;font-size:15px">Exam ${exam.num}: ${esc(exam.title)}</strong>
-        <span class="mut" style="font-size:13px">${answeredCount}/${qs.length} answered · Full Marks: ${exam.marks}</span>
-      </div>
-      <span class="sp"></span>
-      <span class="timer${leftSec <= 300 ? ' warn' : ''}" id="exTimer">${fmtMMSS(leftSec)}</span>
-    </div>
-    <div class="bar lg" style="margin-top:10px"><i style="width:${Math.round((answeredCount / qs.length) * 100)}%"></i></div>
+    ${headerHtml}
     <div class="card">
       <div class="row">
         <span class="chip on">Question ${q.n} of ${qs.length}</span>
+        ${locked ? '<span class="chip">Locked</span>' : ''}
         <span class="mut" style="font-size:13px">Date: ${esc(exam.date)}</span>
       </div>
       <div class="tq">${esc(q.q)}</div>
       <div>${optsHtml}</div>
       <div class="row" style="margin-top:12px">
         <button class="btn" id="exPrev" ${i === 0 ? 'disabled' : ''}>‹ Prev</button>
-        ${ans[i] !== null ? `<button class="btn" id="exClr">Clear</button>` : ''}
         <span class="sp"></span>
         ${i < qs.length - 1
           ? `<button class="btn p" id="exNext">Next ›</button>`
@@ -467,15 +595,13 @@ function renderRunner() {
   $('#exExit').onclick = () => {
     if (confirm('Exit this model test? Your current answers will not be saved.')) renderLobby();
   };
+  $('#vSingle').onclick = () => setView('single');
+  $('#vSheet').onclick = () => setView('sheet');
   document.querySelectorAll('[data-o]').forEach(b => {
-    b.onclick = () => {
-      run.ans[run.i] = Number(b.dataset.o);
-      renderRunner();
-    };
+    b.onclick = () => lockAnswer(run.i, Number(b.dataset.o));
   });
   if ($('#exPrev')) $('#exPrev').onclick = () => { if (run.i > 0) { run.i--; renderRunner(); } };
   if ($('#exNext')) $('#exNext').onclick = () => { if (run.i < qs.length - 1) { run.i++; renderRunner(); } };
-  if ($('#exClr')) $('#exClr').onclick = () => { run.ans[run.i] = null; renderRunner(); };
   if ($('#exSub')) $('#exSub').onclick = () => confirmAndSubmit();
   if ($('#exSub2')) $('#exSub2').onclick = () => confirmAndSubmit();
   document.querySelectorAll('[data-j]').forEach(b => {
