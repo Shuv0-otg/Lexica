@@ -23,9 +23,9 @@
 :root{--bg:#f2f5f6;--sf:#fff;--sf2:#e9eff0;--ink:#14212b;--mut:#5d6d78;--ln:#d6dfe3;--pr:#12786a;--pr2:#0d5c51;--prt:#dff1ed;--gold:#8a5a0a;--gt:#f8ecd3;--ok:#157a4a;--okt:#dcf3e6;--bad:#b83a32;--badt:#fae1de;--sh:0 1px 2px rgba(20,33,43,.06),0 8px 24px -12px rgba(20,33,43,.18);--on:#fff;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d151b;--sf:#15202a;--sf2:#1c2a35;--ink:#e6eef2;--mut:#93a5b1;--ln:#283845;--pr:#3fc1ab;--pr2:#2da28e;--prt:#12352f;--gold:#e0a944;--gt:#3a2f16;--ok:#4cc98b;--okt:#12352a;--bad:#ef7d74;--badt:#3d1d1b;--sh:0 1px 2px rgba(0,0,0,.4);--on:#06231d;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0d151b;--sf:#15202a;--sf2:#1c2a35;--ink:#e6eef2;--mut:#93a5b1;--ln:#283845;--pr:#3fc1ab;--pr2:#2da28e;--prt:#12352f;--gold:#e0a944;--gt:#3a2f16;--ok:#4cc98b;--okt:#12352a;--bad:#ef7d74;--badt:#3d1d1b;--sh:0 1px 2px rgba(0,0,0,.4);--on:#06231d;color-scheme:dark}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overflow-x:clip}html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;overflow-x:clip}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Hind Siliguri",system-ui,sans-serif;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Hind Siliguri",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 .wrap{max-width:920px;margin:0 auto;padding:16px 16px 96px}
@@ -61,15 +61,15 @@ h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;margin:0}
 .sqcard{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:18px 20px;box-shadow:var(--sh);margin-top:14px}
 .sqhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .sqt{font:600 18px/1.4 Figtree,"Hind Siliguri",system-ui,sans-serif;margin:0}
-.sbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:896px;margin:0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ln);color:var(--ink);box-shadow:var(--sh)}
-.sbar .stimer{font:700 16px Sora,Figtree,monospace;min-width:58px}
+.sbar{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:896px;margin:0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ln);color:var(--ink);box-shadow:var(--sh)}
+.sbar .stimer{font:700 15px Sora,Figtree,monospace;min-width:52px}
 .sbar .stimer.warn{color:var(--bad);animation:pulse 1s infinite}
-.sbar .ssub{border:0;background:var(--pr);color:var(--on);padding:9px 20px;border-radius:12px;font-weight:700;font-size:14.5px;transition:filter .15s,transform .15s}
+.sbar .ssub{border:0;background:var(--pr);color:var(--on);padding:9px 18px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap;transition:filter .15s,transform .15s}
 .sbar .ssub:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.sbar .scnt{font:700 14px Figtree,sans-serif;color:var(--mut);min-width:58px;text-align:right}
-.qlist-btn{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:31;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;box-shadow:var(--sh)}
+.sbar .scnt{font:700 13.5px Figtree,sans-serif;color:var(--mut);min-width:52px;text-align:right;white-space:nowrap}
+.qlist-btn{position:fixed;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:31;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;box-shadow:var(--sh)}
 .qlist-btn:hover{border-color:var(--pr)}
-.qpop{position:fixed;right:16px;bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:32;width:min(360px,calc(100vw - 32px));max-height:55vh;overflow:auto;background:var(--sf);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:18px;padding:14px;box-shadow:0 20px 50px -12px rgba(0,0,0,.65);display:none}
+.qpop{position:fixed;right:12px;bottom:calc(118px + env(safe-area-inset-bottom,0px));z-index:32;width:min(360px,calc(100vw - 24px));max-height:55vh;overflow:auto;background:var(--sf);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:18px;padding:14px;box-shadow:0 20px 50px -12px rgba(0,0,0,.65);display:none}
 .qpop.open{display:block}
 @media(max-width:640px){.sgrid{grid-template-columns:1fr}.sbar{padding:9px 12px}}
 .nv{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}.nv button{width:34px;height:34px;border-radius:9px;border:1px solid var(--ln);background:var(--sf);font-size:13px;font-weight:600;color:var(--mut)}
@@ -168,6 +168,7 @@ a.all{font-size:13px;font-weight:600;color:var(--pr);text-decoration:none;border
 .lxu{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);text-decoration:none;color:var(--ink);font-size:13px;font-weight:600;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
 .lxu:hover{border-color:var(--pr)}.lxu .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex:none;background:var(--pr)}
 @media(max-width:720px){.logo{font-size:21px}.mxh h2{font-size:28px}}
+@media(max-width:520px){header.top>div{gap:6px;padding:8px 12px}.hb{margin-right:2px}.logo{font-size:0;gap:0}.logo i{font-size:18px}a.all{display:none}.tsw{grid-template-columns:repeat(4,28px)}.tsw::before{width:28px}.lxu{max-width:96px;padding:3px 8px 3px 4px;font-size:12px}}
 </style>
 <script>
 (function(){
@@ -318,7 +319,7 @@ function fmtDate(ts) {
 
 let run = null;
 let reviewState = null;
-let examView = (() => { try { return localStorage.getItem('lexicaShamimView') || 'single'; } catch (e) { return 'single'; } })();
+let examView = (() => { try { return localStorage.getItem('lexicaShamimView') || 'sheet'; } catch (e) { return 'sheet'; } })();
 let qPopOpen = false;
 
 function stopTimer() {

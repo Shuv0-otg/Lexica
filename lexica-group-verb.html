@@ -3,7 +3,32 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
-<style id="lxFrame">html{display:none!important}</style>
+<style id="lxFrame">html{display:none!important}
+html,body{overflow-x:clip}
+.vsw{display:inline-flex;border:1px solid var(--ln);border-radius:11px;overflow:hidden;background:var(--sf)}
+.vsw button{border:0;background:none;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.vsw button.on{background:var(--pr);color:var(--on)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sgrid .opt{margin-bottom:0;font-size:15px;padding:11px 12px}
+.sqcard{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:18px 20px;box-shadow:var(--sh);margin-top:14px}
+.sqhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sqt{font:600 18px/1.4 Figtree,"Hind Siliguri",system-ui,sans-serif;margin:0}
+.sbar{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:896px;margin:0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ln);color:var(--ink);box-shadow:var(--sh)}
+.sbar .stimer{font:700 15px Sora,Figtree,monospace;min-width:52px}
+.sbar .ssub{border:0;background:var(--pr);color:var(--on);padding:9px 18px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap}
+.sbar .scnt{font:700 13.5px Figtree,sans-serif;color:var(--mut);min-width:52px;text-align:right;white-space:nowrap}
+.qlist-btn{position:fixed;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:31;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;box-shadow:var(--sh)}
+.qpop{position:fixed;right:12px;bottom:calc(118px + env(safe-area-inset-bottom,0px));z-index:32;width:min(360px,calc(100vw - 24px));max-height:55vh;overflow:auto;background:var(--sf);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:18px;padding:14px;box-shadow:0 20px 50px -12px rgba(0,0,0,.65);display:none}
+.qpop.open{display:block}
+[data-theme=vivid] .sbar{background:rgba(15,11,44,.84);border-color:rgba(167,139,250,.4)}
+[data-theme=vivid] .sbar .ssub{background:linear-gradient(135deg,#7c5cff,#22d3ee);color:#fff}
+[data-theme=vivid] .qlist-btn,[data-theme=vivid] .qpop{background:rgba(15,11,44,.88);border-color:rgba(167,139,250,.35)}
+[data-theme=studio] .sqcard{background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 42%,rgba(255,255,255,.08));border-color:rgba(255,255,255,.24)}
+[data-theme=studio] .sbar{background:rgba(12,12,16,.86);border-color:rgba(233,180,90,.42)}
+[data-theme=studio] .sbar .ssub,[data-theme=studio] .vsw button.on{background:linear-gradient(135deg,#f6d08a,#d99a3a);color:#1a1204}
+[data-theme=studio] .qlist-btn,[data-theme=studio] .qpop{background:rgba(12,12,16,.9);border-color:rgba(233,180,90,.35)}
+@media(max-width:640px){.sgrid{grid-template-columns:1fr}.sbar{padding:9px 12px}}
+</style>
 <script>/* anti-clickjacking: refuse to run inside someone else's frame */(function(){if(self===top){var f=document.getElementById("lxFrame");if(f)f.remove()}else{try{top.location=self.location}catch(e){}}})();</script>
 <script src="auth.js?v=8"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lexica – Group Verb</title>
@@ -329,19 +354,46 @@ function random(){const p=RP().length;R.n=Math.max(1,Math.min(R.w,p||1));
 function setTm(v){S.tm=(v===''||v===null)?null:Math.max(0,Math.floor(+v)||0);save();route()}
 function start(list,title,mode,ck){if(!list.length)return;RF='all';const limMin=(S.tm===0)?0:(S.tm>0?S.tm:list.length);T={list,title,mode,ck,i:0,a:[],t0:Date.now(),lim:limMin*60,fin:false,mk:(S.mk||[1,0]).slice()};quiz()}
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-function quiz(){const q=T.list[T.i],a=T.a[T.i],done=a!=null,n=T.list.length,LT='ABCDE';
+let QV=(()=>{try{return localStorage.getItem('lexicaQuizView')||'sheet'}catch(e){return 'sheet'}})(),QP=0;
+function setQV(v){QV=v;QP=0;try{localStorage.setItem('lexicaQuizView',v)}catch(e){}quiz()}
+function pickAt(idx,i){if(!T||T.fin||T.a[idx]!=null)return;T.a[idx]=i;if(QV!=='sheet'){quiz();return}
+ const q=T.list[idx],LT='ABCDE',card=document.getElementById('sqc-'+idx);
+ if(card){card.querySelectorAll('.opt').forEach(b=>{const oi=+b.dataset.i;b.disabled=true;if(oi===q.a)b.classList.add('ok');else if(oi===i)b.classList.add('no')});
+  const fb=card.querySelector('.sqfb');if(fb)fb.innerHTML=`<div class="fb ${i===q.a?'ok':'no'}" style="margin:10px 0 0">${i===q.a?'Correct!':'Not quite.'}<small>Answer: ${LT[q.a]}. ${esc(q.o[q.a])}${q.x?' · '+esc(q.x):''}</small></div>`}
+ const jb=document.querySelector(`[data-sj="${idx}"]`);if(jb)jb.className=i===q.a?'c':'w';
+ const ac=T.a.filter(x=>x!=null).length,n=T.list.length,bar=$('#qBar'),cnt=$('#qCnt'),sc=$('#sCnt');
+ if(bar)bar.style.width=(ac/n*100)+'%';if(cnt)cnt.textContent=`${ac}/${n}`;if(sc)sc.textContent=`${ac} / ${n}`}
+function quiz(){const q=T.list[T.i],a=T.a[T.i],done=a!=null,n=T.list.length,LT='ABCDE',ac=T.a.filter(x=>x!=null).length;
  $('#nd').innerHTML=$('#nm').innerHTML='';
- A$(`<div class="row"><button class="btn" onclick="quit()">✕ Exit</button><b style="font-family:Newsreader,serif;font-size:19px">${esc(T.title)}</b><span class="sp"></span><span class="chip" id="tm">${fmt((Date.now()-T.t0)/1000|0)}</span></div>
- <div class="pg"><span class="mut">${T.i+1}/${n}</span><div class="bar"><i style="width:${(T.a.filter(x=>x!=null).length)/n*100}%"></i></div></div>
- <div class="card"><span class="badge ${q.k}">${KD[q.k]||q.k}</span><button class="starb ${has('fav',q.n)?'on':''}" onclick="favT(${q.n},quiz)" aria-label="Save question">${has('fav',q.n)?'★ Saved':'☆ Save'}</button><div class="tq" style="margin-top:10px">${HL(q)}</div>${UL(q)}
- ${q.o.map((o,i)=>`<button class="opt ${done?(i===q.a?'ok':i===a?'no':''):''}" ${done?'disabled':''} data-i="${i}"><i>${LT[i]}</i><span>${esc(o)}</span></button>`).join('')}
- ${done?`<div class="fb ${a===q.a?'ok':'no'}">${a===q.a?'Correct!':'Not quite.'}<small>Answer: ${LT[q.a]}. ${esc(q.o[q.a])}${q.x?' · '+esc(q.x):''}</small></div>`:''}
- <div class="row"><button class="btn" ${T.i?'':'disabled'} onclick="tgo(-1)">‹ Prev</button><span class="sp"></span>${T.i<n-1?`<button class="btn ${done?'p':''}" onclick="tgo(1)">${done?'Next':'Skip'} ›</button>`:''}<button class="btn ${T.i===n-1&&done?'p':''}" onclick="finish()">Finish</button></div></div>
- <div class="nv">${T.list.map((x,i)=>`<button class="${T.a[i]!=null?(T.a[i]===x.a?'c':'w'):''} ${i===T.i?'cur':''}" onclick="T.i=${i};quiz()">${i+1}</button>`).join('')}</div>`);
- document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
- {const f=document.querySelector(done?'.btn.p':'.opt');f&&f.focus({preventScroll:true})}
- clearInterval(timer);const tick=()=>{const e=$('#tm');if(!e){clearInterval(timer);return}const el=(Date.now()-T.t0)/1000|0;if(T.lim>0){const rem=Math.max(0,T.lim-el);e.textContent=fmt(rem);e.style.color=rem<=60?'var(--bad)':'';if(rem<=0){clearInterval(timer);finish(true)}}else{e.textContent=fmt(el)}};tick();timer=setInterval(tick,1000)}
-function pick(i){if(!T||T.fin||T.a[T.i]!=null)return;T.a[T.i]=i;quiz()}
+ const vsw=`<div class="vsw" role="group" aria-label="View"><button class="${QV==='single'?'on':''}" onclick="setQV('single')">Single</button><button class="${QV==='sheet'?'on':''}" onclick="setQV('sheet')">Sheet</button></div>`;
+ const hdr=`<div class="row"><button class="btn" onclick="quit()">✕ Exit</button><b style="font-family:Newsreader,serif;font-size:19px">${esc(T.title)}</b><span class="sp"></span>${vsw}<span class="chip" id="tm">${fmt((Date.now()-T.t0)/1000|0)}</span></div>
+ <div class="pg"><span class="mut" id="qCnt">${QV==='sheet'?`${ac}/${n}`:`${T.i+1}/${n}`}</span><div class="bar"><i id="qBar" style="width:${ac/n*100}%"></i></div></div>`;
+ if(QV==='sheet'){
+  const cards=T.list.map((qq,idx)=>{const ua=T.a[idx],dn=ua!=null,kd=(typeof KD!=='undefined'&&KD[qq.k])||qq.k;
+   return `<article class="sqcard" id="sqc-${idx}"><div class="sqhead"><span class="badge ${qq.k}">${kd}</span><button class="starb ${has('fav',qq.n)?'on':''}" onclick="favT(${qq.n},quiz)" aria-label="Save question">${has('fav',qq.n)?'★ Saved':'☆ Save'}</button></div>
+   <div class="sqt" style="margin-top:8px">${idx+1}. ${HL(qq)}</div>${UL(qq)}
+   <div class="sgrid">${qq.o.map((o,oi)=>`<button class="opt ${dn?(oi===qq.a?'ok':oi===ua?'no':''):''}" ${dn?'disabled':''} data-sq="${idx}" data-i="${oi}"><i>${LT[oi]}</i><span>${esc(o)}</span></button>`).join('')}</div>
+   <div class="sqfb">${dn?`<div class="fb ${ua===qq.a?'ok':'no'}" style="margin:10px 0 0">${ua===qq.a?'Correct!':'Not quite.'}<small>Answer: ${LT[qq.a]}. ${esc(qq.o[qq.a])}${qq.x?' · '+esc(qq.x):''}</small></div>`:''}</div></article>`}).join('');
+  const jmp=T.list.map((x,idx)=>`<button class="${T.a[idx]!=null?(T.a[idx]===x.a?'c':'w'):''}" data-sj="${idx}">${idx+1}</button>`).join('');
+  A$(`${hdr}<section style="padding-bottom:96px">${cards}</section>
+  <button class="qlist-btn" id="qListBtn">Question List</button>
+  <div class="qpop${QP?' open':''}" id="qPop"><div class="row" style="margin-bottom:8px"><b>Jump to Question</b><span class="sp"></span><button class="btn" style="padding:4px 10px;font-size:12px" onclick="QP=0;$('#qPop').classList.remove('open')">✕</button></div><div class="nv" style="margin-top:0">${jmp}</div></div>
+  <div class="sbar"><span class="stimer" id="sTm">${fmt((Date.now()-T.t0)/1000|0)}</span><button class="ssub" onclick="finish()">Finish</button><span class="scnt" id="sCnt">${ac} / ${n}</span></div>`);
+  document.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>pickAt(+b.dataset.sq,+b.dataset.i));
+  $('#qListBtn').onclick=()=>{QP=!QP;$('#qPop').classList.toggle('open',QP)};
+  document.querySelectorAll('[data-sj]').forEach(b=>b.onclick=()=>{QP=0;$('#qPop').classList.remove('open');const el=document.getElementById('sqc-'+b.dataset.sj);el&&el.scrollIntoView({behavior:'smooth',block:'center'})});
+ }else{
+  const col=typeof TC!=='undefined'?TC[q.k]:'var(--pr)',kd=(typeof KD!=='undefined'&&KD[q.k])||q.k;
+  A$(`${hdr}<div class="card qc" style="--c:${col}"><span class="badge ${q.k}">${kd}</span><button class="starb ${has('fav',q.n)?'on':''}" onclick="favT(${q.n},quiz)" aria-label="Save question">${has('fav',q.n)?'★ Saved':'☆ Save'}</button><div class="tq" style="margin-top:10px">${HL(q)}</div>${UL(q)}
+  ${q.o.map((o,i)=>`<button class="opt ${done?(i===q.a?'ok':i===a?'no':''):''}" ${done?'disabled':''} data-i="${i}"><i>${LT[i]}</i><span>${esc(o)}</span></button>`).join('')}
+  ${done?`<div class="fb ${a===q.a?'ok':'no'}">${a===q.a?'Correct!':'Not quite.'}<small>Answer: ${LT[q.a]}. ${esc(q.o[q.a])}${q.x?' · '+esc(q.x):''}</small></div>`:''}
+  <div class="row"><button class="btn" ${T.i?'':'disabled'} onclick="tgo(-1)">‹ Prev</button><span class="sp"></span>${T.i<n-1?`<button class="btn ${done?'p':''}" onclick="tgo(1)">${done?'Next':'Skip'} ›</button>`:''}<button class="btn ${T.i===n-1&&done?'p':''}" onclick="finish()">Finish</button></div></div>
+  <div class="nv">${T.list.map((x,i)=>`<button class="${T.a[i]!=null?(T.a[i]===x.a?'c':'w'):''} ${i===T.i?'cur':''}" onclick="T.i=${i};quiz()">${i+1}</button>`).join('')}</div>`);
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  {const f=document.querySelector(done?'.btn.p':'.opt');f&&f.focus({preventScroll:true})}
+ }
+ clearInterval(timer);const tick=()=>{const e=$('#tm'),se=$('#sTm');if(!e){clearInterval(timer);return}const el=(Date.now()-T.t0)/1000|0;if(T.lim>0){const rem=Math.max(0,T.lim-el),t=fmt(rem);e.textContent=t;e.style.color=rem<=60?'var(--bad)':'';if(se){se.textContent=t;se.style.color=rem<=60?'var(--bad)':''}if(rem<=0){clearInterval(timer);finish(true)}}else{const t=fmt(el);e.textContent=t;if(se)se.textContent=t}};tick();timer=setInterval(tick,1000)}
+function pick(i){pickAt(T?T.i:0,i)}
 function tgo(d){T.i=Math.max(0,Math.min(T.list.length-1,T.i+d));quiz()}
 function quit(){if(!T.a.some(x=>x!=null)||confirm('Leave this test? Your answers will be lost.')){T=null;route()}}
 function finish(auto){const un=T.list.length-T.a.filter(x=>x!=null).length;if(!auto&&un&&!confirm(`${un} question${un>1?'s':''} unanswered. Finish anyway?`))return;
