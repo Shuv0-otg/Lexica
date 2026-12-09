@@ -74,7 +74,7 @@ h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;margin:0}
 .qlist-btn:hover{border-color:var(--pr)}
 .qpop{position:fixed;right:12px;bottom:calc(118px + env(safe-area-inset-bottom,0px));z-index:32;width:min(360px,calc(100vw - 24px));max-height:55vh;overflow:auto;background:var(--sf);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:18px;padding:14px;box-shadow:0 20px 50px -12px rgba(0,0,0,.65);display:none}
 .qpop.open{display:block}
-@media(max-width:640px){.sgrid{grid-template-columns:1fr}.sbar{padding:9px 12px}}
+@media(max-width:640px){.sgrid{grid-template-columns:1fr}.sbar{padding:9px 12px}.tg{grid-template-columns:1fr}.mxgo{bottom:76px}.cnt input{width:72px}}
 .nv{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}.nv button{width:34px;height:34px;border-radius:9px;border:1px solid var(--ln);background:var(--sf);font-size:13px;font-weight:600;color:var(--mut)}
 .nv button.answ{background:var(--prt);color:var(--pr);border-color:var(--pr)}
 .nv button.cur{outline:2px solid var(--pr);outline-offset:1px}
@@ -90,6 +90,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 8px;
 .mxh{padding:22px 0 4px}.mxk{display:inline-block;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--pr);background:var(--prt);padding:6px 12px;border-radius:99px}
 .mxh h2{font:800 34px/1.08 Sora,Figtree,system-ui,sans-serif;margin:14px 0 8px;letter-spacing:-.02em}.mxh p{margin:0;color:var(--mut);max-width:42em}
 .exams{display:grid;gap:14px;margin-top:18px}
+.mxc{margin-top:18px}.mxl{display:flex;justify-content:space-between;align-items:center;gap:10px}.cnt{display:flex;align-items:center;gap:8px}.cnt input{width:90px;text-align:center;font-size:22px;font-weight:600}.ico{border:1px solid var(--ln);background:var(--sf);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;color:var(--mut)}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 22px}.tt{position:relative;text-align:left;padding:14px 38px 12px 18px;border-radius:16px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);overflow:hidden;opacity:.62;transition:transform .15s,border-color .15s,box-shadow .2s,opacity .2s,background .2s}.tt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}.tt b{display:block;font-size:15px;line-height:1.2;margin-bottom:3px}.tt span{font-size:13px;color:var(--mut)}.tt.on{opacity:1;border-color:var(--c);box-shadow:0 10px 26px -12px var(--c);background:color-mix(in srgb,var(--c) 15%,var(--sf))}.tt .tick{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center}.tt.on .tick{background:var(--c);border-color:var(--c)}.tt.on .tick::after{content:"✓";font-size:13px;color:#16122e;font-weight:800}.tt:active{transform:scale(.97)}.mxgo{position:sticky;bottom:14px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:14px 16px;border-radius:20px;background:color-mix(in srgb,var(--sf) 92%,transparent);border:1px solid var(--ln);box-shadow:var(--sh);backdrop-filter:blur(14px)}.mxs{line-height:1.25;font-weight:600}.mxs strong{font:800 28px Sora,Figtree,sans-serif}.mxs span{display:block;font-size:13px;color:var(--mut);font-weight:500}
 .excard{position:relative;overflow:hidden;border-radius:20px;padding:22px;background:var(--sf);border:1.5px solid var(--ln);box-shadow:var(--sh);transition:border-color .15s,transform .15s}
 .excard:hover{border-color:var(--pr)}
 .excard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#7c5cff,#22d3ee)}
@@ -450,6 +452,10 @@ let examView = (() => { try { return localStorage.getItem('lexicaShamimView') ||
 let qPopOpen = false;
 let vocabBankPromise = null;
 const VOCAB_EXAM_ID = 'shamim-vocabulary-master';
+const VOCAB_TOPICS = ['Prepositions','Group Verbs','Idioms & Phrases','Synonyms & Word Meanings','Antonyms','Idioms, Meanings & Words in Context','Spelling','One Word Substitution'];
+const VOCAB_TOPIC_COUNTS = [359,184,309,287,135,62,190,199];
+const VOCAB_TOPIC_COLORS = ['#a78bfa','#34d399','#f472b6','#22d3ee','#818cf8','#fb923c','#fbbf24','#60a5fa'];
+let vocabSetup = { count: 20, topics: VOCAB_TOPICS.slice() };
 
 function getDefaultOpt(exam) {
   if (!exam || !exam.sections) return null;
@@ -603,6 +609,8 @@ function renderLobby() {
     }
   }
 
+  if (store.fav.some(k => k.startsWith(VOCAB_EXAM_ID + ':')) && !EXAMS.some(e => e.id === VOCAB_EXAM_ID)) loadVocabBank().then(renderLobby).catch(() => {});
+
   const savedItems = store.fav.map(k => {
     const idx = k.indexOf(':');
     if (idx < 0) return null;
@@ -630,17 +638,16 @@ function renderLobby() {
     </div>`).join('')}
   </div>` : '';
 
-  const vocabPracticeHtml = activeCat === 'shamim' ? `<article class="excard">
-    <span class="mxk">1,725 QUESTIONS · 8 TOPICS</span>
-    <h3 style="font-size:24px;margin-top:10px">Vocabulary practice test</h3>
-    <p class="mut" style="margin:4px 0 14px">Build a randomized timed test from Shamim’s English Vocabulary Master Collection.</p>
-    <div class="row" style="margin-bottom:14px">
-      <label>Topic <select id="vocabTopic"><option value="all">Mixed topics</option>${['Prepositions','Group Verbs','Idioms & Phrases','Synonyms & Word Meanings','Antonyms','Idioms, Meanings & Words in Context','Spelling','One Word Substitution'].map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
-      <label>Questions <select id="vocabCount"><option value="20">20 questions</option><option value="50">50 questions</option><option value="100">100 questions</option></select></label>
-      ${loggedIn ? '<button class="btn p" id="startVocab">Start practice test</button>' : '<a class="btn p" href="login.html?next=lexica-shamim-exams.html">Sign in to practise</a>'}
-    </div>
-    <span class="mut" style="font-size:13px">Random questions · +1 correct · −0.25 incorrect · answers lock when selected</span>
-  </article>` : '';
+  const vocabAvailable = VOCAB_TOPICS.reduce((n, t, i) => n + (vocabSetup.topics.includes(t) ? VOCAB_TOPIC_COUNTS[i] : 0), 0);
+  vocabSetup.count = Math.max(1, Math.min(vocabSetup.count, vocabAvailable || 1));
+  const vocabPracticeHtml = activeCat === 'shamim' ? `<section class="mxh"><span class="mxk">Shamim vocabulary</span><h2>Build your own test.</h2><p>Choose the topics and question count. Each test draws fresh questions from the collection.</p></section>
+  <div class="card mxc"><div class="mxl"><b>How many questions?</b><span class="mut">${vocabAvailable.toLocaleString()} available</span></div>
+    <div class="row" style="margin:12px 0 2px"><div class="cnt"><button class="ico" id="vocabLess" aria-label="Fewer questions">−</button><input type="number" id="vocabCount" min="1" max="${vocabAvailable}" value="${vocabSetup.count}" inputmode="numeric" aria-label="Question count"><button class="ico" id="vocabMore" aria-label="More questions">+</button></div>
+    ${[10,20,30,50,100].map(n=>`<button class="chip ${vocabSetup.count===n?'on':''}" data-vocab-preset="${n}" ${n>vocabAvailable?'disabled':''}>${n}</button>`).join('')}<button class="chip ${vocabSetup.count===vocabAvailable?'on':''}" data-vocab-preset="${vocabAvailable}" ${vocabAvailable?'':'disabled'}>All ${vocabAvailable.toLocaleString()}</button></div>
+    <div class="mxl" style="margin-top:22px"><b>Topics</b><span class="row" style="gap:6px"><button class="chip" id="vocabAll">All</button><button class="chip" id="vocabNone">None</button></span></div>
+    <div class="tg" style="margin-top:14px">${VOCAB_TOPICS.map((t,i)=>`<button class="tt ${vocabSetup.topics.includes(t)?'on':''}" data-vocab-topic="${esc(t)}" style="--c:${VOCAB_TOPIC_COLORS[i]}" aria-pressed="${vocabSetup.topics.includes(t)}"><b>${esc(t)}</b><span>${VOCAB_TOPIC_COUNTS[i]} questions</span><i class="tick" aria-hidden="true"></i></button>`).join('')}</div>
+    <div class="mxgo"><div class="mxs"><strong>${vocabSetup.count}</strong> questions<span>${vocabAvailable ? `from ${vocabSetup.topics.length} of ${VOCAB_TOPICS.length} topics · 1 minute per question` : 'select at least one topic'}</span></div>${loggedIn ? '<button class="btn p cta2" id="startVocab" disabled>Start test ›</button>' : '<a class="btn p cta2" href="login.html?next=lexica-shamim-exams.html">Sign in to start</a>'}</div>
+  </div>` : '';
 
   $('#app').innerHTML = `
     <div class="mxh">
@@ -656,20 +663,27 @@ function renderLobby() {
     ${savedHtml}
   `;
 
+  const clampVocabCount = value => Math.max(1, Math.min(vocabAvailable || 1, Math.floor(Number(value) || 1)));
+  const updateVocab = () => { vocabSetup.count = clampVocabCount(vocabSetup.count); renderLobby(); };
+  if ($('#vocabCount')) $('#vocabCount').onchange = e => { vocabSetup.count = clampVocabCount(e.target.value); updateVocab(); };
+  if ($('#vocabLess')) $('#vocabLess').onclick = () => { vocabSetup.count = clampVocabCount(vocabSetup.count - 1); updateVocab(); };
+  if ($('#vocabMore')) $('#vocabMore').onclick = () => { vocabSetup.count = clampVocabCount(vocabSetup.count + 1); updateVocab(); };
+  document.querySelectorAll('[data-vocab-preset]').forEach(b => b.onclick = () => { vocabSetup.count = clampVocabCount(b.dataset.vocabPreset); updateVocab(); });
+  if ($('#vocabAll')) $('#vocabAll').onclick = () => { vocabSetup.topics = VOCAB_TOPICS.slice(); updateVocab(); };
+  if ($('#vocabNone')) $('#vocabNone').onclick = () => { vocabSetup.topics = []; updateVocab(); };
+  document.querySelectorAll('[data-vocab-topic]').forEach(b => b.onclick = () => { const t = b.dataset.vocabTopic; vocabSetup.topics = vocabSetup.topics.includes(t) ? vocabSetup.topics.filter(x => x !== t) : [...vocabSetup.topics, t]; updateVocab(); });
   const vocabButton = $('#startVocab');
-  if (vocabButton) vocabButton.onclick = async () => {
+  if (vocabButton) { vocabButton.disabled = vocabAvailable === 0; vocabButton.onclick = async () => {
     vocabButton.disabled = true; vocabButton.textContent = 'Loading questions…';
     try {
       const exam = await loadVocabBank();
-      const topic = $('#vocabTopic').value;
-      const pool = topic === 'all' ? exam.questions : exam.questions.filter(q => q.topic === topic);
-      const count = Math.min(Number($('#vocabCount').value), pool.length);
+      const pool = exam.questions.filter(q => vocabSetup.topics.includes(q.topic));
+      const count = Math.min(vocabSetup.count, pool.length);
       for (let i = 0; i < count; i++) { const j = i + Math.floor(Math.random() * (pool.length - i)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-      exam.title = `Vocabulary practice · ${topic === 'all' ? 'Mixed topics' : topic}`;
-      exam.timeMin = Math.max(10, Math.ceil(count / 2));
+      exam.title = `Vocabulary practice · ${vocabSetup.topics.length === VOCAB_TOPICS.length ? 'Mixed topics' : vocabSetup.topics.join(', ')}`;
       startExam(VOCAB_EXAM_ID, null, pool.slice(0, count));
-    } catch (error) { toast('Could not load the vocabulary questions. Please try again.'); vocabButton.disabled = false; vocabButton.textContent = 'Start practice test'; }
-  };
+    } catch (error) { toast('Could not load the vocabulary questions. Please try again.'); vocabButton.disabled = false; vocabButton.textContent = 'Start test ›'; }
+  }; }
   document.querySelectorAll('[data-cat]').forEach(b => {
     b.onclick = () => {
       activeCat = b.dataset.cat;
@@ -705,7 +719,7 @@ function startExam(examId, optKey, questionsOverride) {
   const ok = exam.sections ? (optKey && exam.sections.optional[optKey] ? optKey : getDefaultOpt(exam)) : null;
   const optLabel = ok ? exam.sections.optional[ok].label : null;
   const questions = questionsOverride || getExamQuestions(exam, ok);
-  if (examId === VOCAB_EXAM_ID) exam.timeMin = Math.max(10, Math.ceil(questions.length / 2));
+  if (examId === VOCAB_EXAM_ID) exam.timeMin = questions.length;
   stopTimer();
   run = {
     exam,
