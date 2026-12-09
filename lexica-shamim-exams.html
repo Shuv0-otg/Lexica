@@ -88,7 +88,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 8px;
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;z-index:50}
 .mut{color:var(--mut)}
 .mxh{padding:22px 0 4px}.mxk{display:inline-block;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--pr);background:var(--prt);padding:6px 12px;border-radius:99px}
-.mxh h2{font:800 34px/1.08 Sora,Figtree,system-ui,sans-serif;margin:14px 0 8px;letter-spacing:-.02em}.mxh p{margin:0;color:var(--mut);max-width:42em}.mxh .answer-sheet{margin-top:14px}
+.mxh h2{font:800 34px/1.08 Sora,Figtree,system-ui,sans-serif;margin:14px 0 8px;letter-spacing:-.02em}.mxh p{margin:0;color:var(--mut);max-width:42em}
 .exams{display:grid;gap:14px;margin-top:18px}
 .excard{position:relative;overflow:hidden;border-radius:20px;padding:22px;background:var(--sf);border:1.5px solid var(--ln);box-shadow:var(--sh);transition:border-color .15s,transform .15s}
 .excard:hover{border-color:var(--pr)}
@@ -448,6 +448,8 @@ let activeCat = (() => { try { return localStorage.getItem('lexicaShamimCat') ||
 let selectedOpt = {};
 let examView = (() => { try { return localStorage.getItem('lexicaShamimView') || 'sheet'; } catch (e) { return 'sheet'; } })();
 let qPopOpen = false;
+let vocabBankPromise = null;
+const VOCAB_EXAM_ID = 'shamim-vocabulary-master';
 
 function getDefaultOpt(exam) {
   if (!exam || !exam.sections) return null;
@@ -478,6 +480,24 @@ function findExamQuestion(exam, nStr) {
     }
   }
   return null;
+}
+
+async function loadVocabBank() {
+  if (!vocabBankPromise) {
+    vocabBankPromise = fetch('shamim-vocabulary-questions.json').then(r => {
+      if (!r.ok) throw new Error('Question bank could not be loaded');
+      return r.json();
+    }).then(questions => {
+      if (!Array.isArray(questions) || questions.length !== 1725) throw new Error('Question bank is incomplete');
+      let exam = EXAMS.find(e => e.id === VOCAB_EXAM_ID);
+      if (!exam) {
+        exam = { id: VOCAB_EXAM_ID, category: 'shamim', num: 'V', title: 'Vocabulary Master Collection', subtitle: 'Randomized questions from Shamim’s vocabulary collection', date: 'Practice', timeMin: 10, marks: 20, questions };
+        EXAMS.push(exam);
+      }
+      return exam;
+    }).catch(error => { vocabBankPromise = null; throw error; });
+  }
+  return vocabBankPromise;
 }
 
 function stopTimer() {
@@ -519,7 +539,7 @@ function renderLobby() {
     ${CATEGORIES.map(c => `<button class="chip ${activeCat === c.id ? 'on' : ''}" data-cat="${esc(c.id)}">${esc(c.label)}</button>`).join('')}
   </div>`;
 
-  const visibleExams = EXAMS.filter(ex => (ex.category || 'shamim') === activeCat);
+  const visibleExams = EXAMS.filter(ex => ex.id !== VOCAB_EXAM_ID && (ex.category || 'shamim') === activeCat);
   const examCards = visibleExams.map(ex => {
     const exAttempts = store.attempts.filter(a => a.examId === ex.id);
     const best = exAttempts.length ? Math.max(...exAttempts.map(a => attemptMarks(a))) : null;
@@ -605,25 +625,51 @@ function renderLobby() {
         <button class="starb on" data-ufav="${esc(ex.id)}" data-qn="${q.n}">★ Saved</button>
       </div>
       <div><b>${escQ(q.q)}</b></div>
-      <div class="mut" style="margin-top:6px">Answer: <b style="color:var(--ok)">${['A','B','C','D'][q.a]}. ${esc(q.o[q.a])}</b></div>
+      <div class="mut" style="margin-top:6px">Answer: <b style="color:var(--ok)">${['A','B','C','D','E'][q.a]}. ${esc(q.o[q.a])}</b></div>
       ${q.e ? `<div class="exp">${esc(q.e)}</div>` : ''}
     </div>`).join('')}
   </div>` : '';
+
+  const vocabPracticeHtml = activeCat === 'shamim' ? `<article class="excard">
+    <span class="mxk">1,725 QUESTIONS · 8 TOPICS</span>
+    <h3 style="font-size:24px;margin-top:10px">Vocabulary practice test</h3>
+    <p class="mut" style="margin:4px 0 14px">Build a randomized timed test from Shamim’s English Vocabulary Master Collection.</p>
+    <div class="row" style="margin-bottom:14px">
+      <label>Topic <select id="vocabTopic"><option value="all">Mixed topics</option>${['Prepositions','Group Verbs','Idioms & Phrases','Synonyms & Word Meanings','Antonyms','Idioms, Meanings & Words in Context','Spelling','One Word Substitution'].map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
+      <label>Questions <select id="vocabCount"><option value="20">20 questions</option><option value="50">50 questions</option><option value="100">100 questions</option></select></label>
+      ${loggedIn ? '<button class="btn p" id="startVocab">Start practice test</button>' : '<a class="btn p" href="login.html?next=lexica-shamim-exams.html">Sign in to practise</a>'}
+    </div>
+    <span class="mut" style="font-size:13px">Random questions · +1 correct · −0.25 incorrect · answers lock when selected</span>
+  </article>` : '';
 
   $('#app').innerHTML = `
     <div class="mxh">
       <span class="mxk">Model Test Series</span>
       <h2>Shamim English Exams</h2>
       <p>Full-length timed model tests with +1 / −0.25 marking, Bangla explanations, question saving, and saved attempt history.</p>
-      <a class="btn answer-sheet" href="SHAMIMS_ENGLISH_VOCABULARY_MASTER_COLLECTION_ANSWER_SHEET.pdf" target="_blank" rel="noopener">Open Vocabulary Answer Sheet (PDF · 62 pages)</a>
     </div>
     ${gateHtml}
     ${catTabsHtml}
+    ${vocabPracticeHtml}
     <section class="exams">${examCards}</section>
     ${historyHtml}
     ${savedHtml}
   `;
 
+  const vocabButton = $('#startVocab');
+  if (vocabButton) vocabButton.onclick = async () => {
+    vocabButton.disabled = true; vocabButton.textContent = 'Loading questions…';
+    try {
+      const exam = await loadVocabBank();
+      const topic = $('#vocabTopic').value;
+      const pool = topic === 'all' ? exam.questions : exam.questions.filter(q => q.topic === topic);
+      const count = Math.min(Number($('#vocabCount').value), pool.length);
+      for (let i = 0; i < count; i++) { const j = i + Math.floor(Math.random() * (pool.length - i)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      exam.title = `Vocabulary practice · ${topic === 'all' ? 'Mixed topics' : topic}`;
+      exam.timeMin = Math.max(10, Math.ceil(count / 2));
+      startExam(VOCAB_EXAM_ID, null, pool.slice(0, count));
+    } catch (error) { toast('Could not load the vocabulary questions. Please try again.'); vocabButton.disabled = false; vocabButton.textContent = 'Start practice test'; }
+  };
   document.querySelectorAll('[data-cat]').forEach(b => {
     b.onclick = () => {
       activeCat = b.dataset.cat;
@@ -648,7 +694,7 @@ function renderLobby() {
   });
 }
 
-function startExam(examId, optKey) {
+function startExam(examId, optKey, questionsOverride) {
   if (!isLoggedIn()) {
     toast('Please sign in first to take this exam');
     location.href = 'login.html?next=lexica-shamim-exams.html';
@@ -658,7 +704,8 @@ function startExam(examId, optKey) {
   if (!exam) return;
   const ok = exam.sections ? (optKey && exam.sections.optional[optKey] ? optKey : getDefaultOpt(exam)) : null;
   const optLabel = ok ? exam.sections.optional[ok].label : null;
-  const questions = getExamQuestions(exam, ok);
+  const questions = questionsOverride || getExamQuestions(exam, ok);
+  if (examId === VOCAB_EXAM_ID) exam.timeMin = Math.max(10, Math.ceil(questions.length / 2));
   stopTimer();
   run = {
     exam,
@@ -733,7 +780,7 @@ function renderRunner() {
   if (!run) return;
   const { exam, optLabel, questions: qs, i, ans, leftSec } = run;
   const answeredCount = ans.filter(v => v !== null).length;
-  const letters = ['A', 'B', 'C', 'D'];
+  const letters = ['A', 'B', 'C', 'D', 'E'];
 
   const headerHtml = `
     <div class="row" style="margin-top:14px">
@@ -912,7 +959,8 @@ function submitExam(auto) {
     pct,
     timeSec,
     ts: Date.now(),
-    ans: ans.slice()
+    ans: ans.slice(),
+    questionNs: qs.map(q => q.n)
   };
 
   const store = getStore();
@@ -928,10 +976,13 @@ function submitExam(auto) {
   if (!auto) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function openSavedReview(idx) {
+async function openSavedReview(idx) {
   const store = getStore();
   const attempt = store.attempts[idx];
   if (!attempt) return;
+  if (attempt.examId === VOCAB_EXAM_ID) {
+    try { await loadVocabBank(); } catch (error) { toast('Could not load these saved vocabulary questions.'); return; }
+  }
   const exam = EXAMS.find(e => e.id === attempt.examId) || EXAMS[0];
   reviewState = { exam, attempt, filter: 'all' };
   renderReview();
@@ -941,9 +992,13 @@ function openSavedReview(idx) {
 function renderReview() {
   if (!reviewState) return;
   const { exam, attempt, filter } = reviewState;
-  const qs = getExamQuestions(exam, attempt.optKey);
+  let qs = getExamQuestions(exam, attempt.optKey);
+  if (Array.isArray(attempt.questionNs)) {
+    const byNumber = new Map(qs.map(q => [String(q.n), q]));
+    qs = attempt.questionNs.map(n => byNumber.get(String(n))).filter(Boolean);
+  }
   const ans = Array.isArray(attempt.ans) ? attempt.ans : [];
-  const letters = ['A', 'B', 'C', 'D'];
+  const letters = ['A', 'B', 'C', 'D', 'E'];
 
   const items = qs.map((q, idx) => {
     const userAns = idx < ans.length ? ans[idx] : null;
@@ -1004,7 +1059,10 @@ function renderReview() {
     <section>${listHtml || '<div class="card"><p class="mut" style="margin:0">No questions match this filter.</p></div>'}</section>
   `;
 
-  $('#rvRetake').onclick = () => startExam(exam.id, attempt.optKey);
+  $('#rvRetake').onclick = () => {
+    const qsForRetake = Array.isArray(attempt.questionNs) ? attempt.questionNs.map(n => findExamQuestion(exam, n)).filter(Boolean) : null;
+    startExam(exam.id, attempt.optKey, qsForRetake);
+  };
   $('#rvHome').onclick = () => renderLobby();
   document.querySelectorAll('[data-f]').forEach(b => {
     b.onclick = () => {
